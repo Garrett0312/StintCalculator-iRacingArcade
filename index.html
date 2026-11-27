@@ -41,6 +41,10 @@
     box-shadow: 0 8px 32px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
     transform-origin: top left;
     position: relative;
+    display: flex;
+    flex-direction: column;
+    container-type: inline-size;
+    container-name: app;
   }
 
   /* HEADER */
@@ -72,7 +76,7 @@
   .hbtn:hover { background: rgba(255,255,255,0.14); color: var(--text); }
 
   /* BODY */
-  #body { padding: 5px 7px 7px; }
+  #body { padding: 5px 7px 7px; flex: 1 1 auto; display: flex; flex-direction: column; }
 
   /* INPUTS ROW */
   #inputs-grid-wrap { margin-bottom: 5px; }
@@ -138,8 +142,9 @@
   #timeline-container {
     display: flex;
     flex-direction: column;
-    margin-top: 4px;
-    margin-bottom: 4px;
+    margin-top: 0;
+    margin-bottom: 1px;
+    flex: 1 1 auto;
   }
   
   #timeline-header {
@@ -189,7 +194,8 @@
     display: flex;
     flex-direction: row;
     align-items: stretch;
-    height: 38px;
+    min-height: 38px;
+    flex: 1 1 auto;
   }
 
   #stints-body {
@@ -344,14 +350,136 @@
     border-right: 1px solid rgba(255,255,255,0.1);*/
   }
 
+  /* ══════════════════════════════════════════
+     VERTICAL (NARROW) MODE
+     ══════════════════════════════════════════ */
+  #stints-v, #v-pits { display: none; }
+
+  html.vertical, html.vertical body { width: 140px; }
+  html.vertical #timeline-container { display: none; }
+  html.vertical #stints-v { display: flex; flex-direction: column; flex: 1 1 auto; gap: 2px; margin: 0 0 2px; }
+  html.vertical #v-pits { display: flex; }
+  html.vertical #header { padding: 0 7px; }
+  html.vertical #totals-main .tl { display: none; }
+  html.vertical #totals-main { justify-content: space-between; }
+  html.vertical .inputs-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 3px 4px; }
+  html.vertical #fuel-warn button { display: block; margin: 3px auto 0; }
+
+  .hbtn svg { display: block; }
+  #header-btns { display: flex; gap: 3px; }
+
+  /* narrow-window tweaks (based on window width) */
+  @container app (max-width: 135px) { #header-title { letter-spacing: 1px; } }
+  @container app (max-width: 115px) { .ttxt { display: none; } }
+  @container app (max-width: 100px) {
+    #t-left { white-space: normal !important; font-size: 7px !important; line-height: 1.1; text-align: center; }
+    .totals-row { padding: 3px 2px 2px; gap: 1px; }
+  }
+
+  /* ── Stint cards ── */
+  .vrow {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: "pit sel fuel" "laps sel lock";
+    align-items: center;
+    column-gap: 2px; row-gap: 3px;
+    padding: 10px 4px 5px;
+    border-radius: 2px;
+    overflow: hidden;
+    line-height: 1;
+    flex: 1 1 auto;
+    container-type: inline-size;
+    container-name: vrow;
+  }
+  .vrow.locked-seg { background-color: #303030 !important; border: 1px solid #444; color: #fff; }
+  .vrow.done-seg { opacity: 0.45; }
+  .vrow.finish-row { padding-bottom: 9px; }
+  .vrow.finish-row::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
+    background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 5px 5px;
+    opacity: 0.6; pointer-events: none;
+  }
+  .vnum {
+    position: absolute; top: 2px; left: 0; right: 0; text-align: center;
+    font-size: clamp(5.5px, 6cqw, 9px); font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+    opacity: 0.7; pointer-events: none;
+  }
+  .vcell { display: flex; flex-direction: column; gap: 1px; min-width: 0; z-index: 1; }
+  .c-pit  { grid-area: pit;  align-items: flex-start; }
+  .c-laps { grid-area: laps; align-items: flex-start; }
+  .c-sel  { grid-area: sel;  align-items: center; justify-self: center; }
+  .c-fuel { grid-area: fuel; align-items: flex-end; }
+  .c-lock { grid-area: lock; align-items: flex-end; }
+
+  /* text sizes follow the card width, with sensible floors/ceilings */
+  .vlbl {
+    font-size: clamp(5px, 5.1cqw, 8px); letter-spacing: .5px; text-transform: uppercase;
+    opacity: 0.7; font-weight: 700; line-height: 1; white-space: nowrap; overflow: hidden;
+  }
+  .vval { font-family: var(--font-mono); font-weight: 700; font-size: clamp(11px, 15.5cqw, 24px); line-height: 1; white-space: nowrap; }
+  .vval.vpit { font-size: clamp(12px, 17cqw, 26px); }
+  .vval.vfin { font-size: clamp(9px, 11.5cqw, 18px); letter-spacing: .5px; opacity: .85; padding: 3px 0; }
+  .vval.fuel-warn { background: #000; color: var(--yellow); padding: 1px 3px; border-radius: 2px; }
+  .vval.fuel-bad  { background: var(--red); color: #fff; padding: 1px 3px; border-radius: 2px; }
+
+  .vsel {
+    background: transparent; color: inherit;
+    border: 1px dashed currentColor; border-radius: 2px;
+    font-family: var(--font-ui); font-size: clamp(6.5px, 7.6cqw, 11px); font-weight: 800;
+    text-transform: uppercase; letter-spacing: .3px;
+    cursor: pointer; outline: none; text-align: center; text-align-last: center;
+    -webkit-appearance: none; appearance: none;
+    padding: 2px 0; width: clamp(30px, 37cqw, 62px);
+  }
+  .vsel:disabled { opacity: .6; cursor: default; border-style: solid; border-color: transparent; }
+  .vsel option { background: #111; color: #e8e8e8; }
+
+  /* lock icon button: shows the CURRENT state (open padlock = unlocked, closed = locked) */
+  .vlock {
+    display: flex; align-items: center; justify-content: center;
+    width: clamp(16px, 16cqw, 24px); height: clamp(12px, 12cqw, 17px);
+    background: rgba(0,0,0,0.12); border: 1px solid currentColor; border-radius: 2px;
+    color: inherit; opacity: .8; padding: 0; cursor: pointer;
+  }
+  .vlock svg { width: clamp(8px, 8.5cqw, 12px); height: clamp(8px, 8.5cqw, 12px); display: block; }
+  .vlock:hover { opacity: 1; }
+  .vrow.locked-seg .vlock { color: var(--red); border-color: var(--red); opacity: 1; background: transparent; }
+
+  .vrow .pit-input {
+    background: rgba(255,68,68,0.12); border: 1px solid var(--red); border-radius: 3px;
+    color: var(--red); font-family: var(--font-mono); font-weight: 700;
+    text-align: left; padding: 1px 2px; width: 100%; max-width: none;
+  }
+  .vrow .pit-input.vp { font-size: clamp(12px, 15.5cqw, 22px); }
+  .vrow .pit-input.vl { font-size: clamp(11px, 13cqw, 19px); }
+
+  /* ── MINIMAL cards (bottom ▼ toggle in vertical mode): numbers only, one row ── */
+  html.vmin .vrow { grid-template-columns: 1fr 1fr 1fr; grid-template-areas: "pit laps fuel"; padding: 4px; }
+  html.vmin .vrow.finish-row { padding-bottom: 8px; }
+  html.vmin .c-sel, html.vmin .c-lock, html.vmin .vnum { display: none; }
+  html.vmin .c-laps { align-items: center; }
+
+  /* ── Edge resize handles ── */
+  .edge { position: absolute; z-index: 20; background: transparent; transition: background .15s; }
+  .edge:hover { background: rgba(255,157,0,0.35); }
+  .e-l { left: 0;  top: 6px; bottom: 6px;  width: 5px;  cursor: ew-resize; }
+  .e-r { right: 0; top: 6px; bottom: 16px; width: 5px;  cursor: ew-resize; }
+  .e-t { top: 0;    left: 6px; right: 6px;  height: 4px; cursor: ns-resize; }
+  .e-b { bottom: 0; left: 6px; right: 16px; height: 5px; cursor: ns-resize; }
+  #resize-handle { z-index: 21; }
+
 </style>
 </head>
 <body>
 
 <div id="app">
   <div id="header">
-    <span id="header-title">⬡ STINT CALC</span>
-    <button class="hbtn" id="inputs-btn" title="Toggle Inputs">▾</button>
+    <span id="header-title">⬡<span class="ttxt"> STINT CALC</span></span>
+    <div id="header-btns">
+      <button class="hbtn" id="mode-btn" title="Switch to vertical layout"></button>
+      <button class="hbtn" id="inputs-btn" title="Toggle Inputs">▾</button>
+    </div>
   </div>
 
   <div id="body">
@@ -446,16 +574,28 @@
       </div>
     </div>
 
-    <div class="totals-row">
+    <div id="stints-v"></div>
+
+    <div class="totals-row" id="v-pits">
+      <span class="tl">Pit Stops</span>
+      <span class="tv" id="v-pits-count" style="font-size:12px;color:var(--text)">0</span>
+    </div>
+
+    <div class="totals-row" id="totals-main">
       <span class="tl">Totals</span>
       <span class="tv" id="t-left" style="white-space:nowrap;font-size:8px">—</span>
-      <button class="hbtn" onclick="toggleStats()" style="display:inline-flex; margin-left: 6px;">▼</button>
+      <button class="hbtn" id="stats-btn" onclick="toggleStats()" title="Collapse stats (vertical mode: minimal cards)" style="display:inline-flex; margin-left: 6px;">▼</button>
     </div>
 
     <div id="fuel-warn"></div>
   </div>
 
-  <div id="resize-handle" title="Drag to resize">
+  <div class="edge e-l" data-side="l"></div>
+  <div class="edge e-r" data-side="r"></div>
+  <div class="edge e-t" data-side="t"></div>
+  <div class="edge e-b" data-side="b"></div>
+
+  <div id="resize-handle" title="Drag corner to zoom everything">
     <svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
       <line x1="1" y1="7" x2="7" y2="1" stroke="#ff9d00" stroke-width="1.5" stroke-linecap="round"/>
       <line x1="4" y1="7" x2="7" y2="4" stroke="#ff9d00" stroke-width="1.5" stroke-linecap="round"/>
@@ -465,6 +605,8 @@
 
 <script>
   const TANK = 100;
+  const ICON_LOCKED   = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" stroke="none"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg>';
+  const ICON_UNLOCKED = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.4-1.1"/></svg>';
   const OFFSETS = {
     'Extra Short': -4,
     'Short':       -3,
@@ -476,7 +618,7 @@
   let MAX_STINTS_LIMIT = 10;
 
   const state = {
-    totalLaps: null, curLap: null, fuelLeft: null, estLaps: null,
+    totalLaps: null, curLap: null, fuelLeft: null, estLaps: null, vertical: false,
     stintTypes:    ['Normal','Normal','Normal','Normal','Normal','Normal','Normal','Normal','Normal','Normal'],
     lockedPitLaps: [null,null,null,null,null,null,null,null,null,null],
   };
@@ -488,25 +630,75 @@
     document.querySelectorAll('.seg-dropdown.open').forEach(d => d.classList.remove('open'));
   }
 
-  function buildStrategy(lapsNeeded, maxLaps, availableSlots) {
-    for (let stintCount = 1; stintCount <= availableSlots; stintCount++) {
-      if (stintCount * maxLaps < lapsNeeded) continue;
-      const attempt = new Array(stintCount).fill('Extra Long');
-      for (let i = stintCount - 1; i >= 0; i--) {
-        for (const t of Object.keys(OFFSETS)) {
-          const testAttempt = [...attempt];
-          testAttempt[i] = t;
-          const total = testAttempt.reduce((s, x) => s + maxLaps + OFFSETS[x], 0);
-          if (total >= lapsNeeded) { attempt[i] = t; break; }
-        }
+  // Extra Long is only suggested when it uses less than this share of the tank
+  const XL_FUEL_LIMIT = 0.96;
+
+  // Builds a stint-type suggestion for `lapsNeeded` laps.
+  //  - fewest pit stops wins
+  //  - Extra Long is only used when it actually saves a stop AND uses < 96% of the tank
+  //  - the opening stint (when nothing is locked before it) is capped at Long, and is
+  //    Normal whenever Normal still allows the minimum number of stops
+  //  - if nothing fits within `availableSlots`, the rules are relaxed step by step
+  function buildStrategy(lapsNeeded, maxLaps, availableSlots, fuelPerLap, applyFirstRule) {
+    const TYPES = Object.keys(OFFSETS);               // shortest -> longest
+    const len   = t => maxLaps + OFFSETS[t];
+    const fits  = types => types.reduce((s, t) => s + len(t), 0) >= lapsNeeded;
+    const xlSafe = fuelPerLap * maxLaps < TANK * XL_FUEL_LIMIT;
+
+    // longest type each stint may use for a given stint count
+    const capsFor = (n, allowXL, firstLimited) =>
+      Array.from({ length: n }, (_, i) =>
+        (!allowXL || (firstLimited && n > 1 && i === 0)) ? 'Long' : 'Extra Long');
+
+    // smallest stint count that can cover the race under a rule set
+    const minStints = (allowXL, firstLimited) => {
+      for (let n = 1; n <= availableSlots; n++) {
+        const caps = capsFor(n, allowXL, firstLimited);
+        if (fits(caps)) return { n, caps, firstLimited: firstLimited && n > 1 };
       }
-      const total = attempt.reduce((s, t) => s + maxLaps + OFFSETS[t], 0);
-      if (total >= lapsNeeded) return attempt;
+      return null;
+    };
+
+    // preferred: no Extra Long; allow it only if it removes a stop and is safe on fuel
+    let plan = minStints(false, applyFirstRule);
+    if (xlSafe) {
+      const withXL = minStints(true, applyFirstRule);
+      if (withXL && (!plan || withXL.n < plan.n)) plan = withXL;
     }
-    return null;
+    // fallbacks so the race can still be covered
+    if (!plan) plan = minStints(true, applyFirstRule);
+    if (!plan) plan = minStints(true, false);
+    if (!plan) return null;
+
+    const { n, caps } = plan;
+    const types = caps.slice();
+    let start = 0;
+
+    // opening stint: Normal if that still keeps the stop count, otherwise Long
+    if (plan.firstLimited) {
+      const test = [...types]; test[0] = 'Normal';
+      types[0] = fits(test) ? 'Normal' : 'Long';
+      start = 1;
+    }
+
+    // trim the remaining stints (last first) to the shortest type that still covers the race
+    for (let i = n - 1; i >= start; i--) {
+      for (const t of TYPES) {
+        if (OFFSETS[t] > OFFSETS[caps[i]]) break;
+        const test = [...types]; test[i] = t;
+        if (fits(test)) { types[i] = t; break; }
+      }
+    }
+    return fits(types) ? types : null;
+  }
+
+  function ensureSlots(n) {
+    while (state.stintTypes.length    < n) state.stintTypes.push('Normal');
+    while (state.lockedPitLaps.length < n) state.lockedPitLaps.push(null);
   }
 
   function getLockedState() {
+    ensureSlots(MAX_STINTS_LIMIT);
     let lockedLaps = 0, firstUnlocked = 0;
     for (let i = 0; i < MAX_STINTS_LIMIT; i++) {
       if (state.lockedPitLaps[i] !== null) { lockedLaps = state.lockedPitLaps[i]; firstUnlocked = i + 1; }
@@ -521,7 +713,7 @@
     const fuelPerLap = fuelLeft / estLaps;
     const maxLaps = Math.max(1, Math.floor(TANK / fuelPerLap));
     const { firstUnlocked, lapsNeeded, availableSlots } = getLockedState();
-    const attempt = buildStrategy(lapsNeeded, maxLaps, availableSlots) || new Array(availableSlots).fill('Extra Long');
+    const attempt = buildStrategy(lapsNeeded, maxLaps, availableSlots, fuelPerLap, firstUnlocked === 0) || new Array(availableSlots).fill('Extra Long');
     const result = new Array(firstUnlocked).fill(null);
     attempt.forEach(t => result.push(t));
     while (result.length < MAX_STINTS_LIMIT) result.push('Normal');
@@ -541,7 +733,7 @@
       if (lapsAcc >= lapsNeeded) break;
     }
     if (currentCount <= 1) return null;
-    const attempt = buildStrategy(lapsNeeded, maxLaps, currentCount - 1);
+    const attempt = buildStrategy(lapsNeeded, maxLaps, currentCount - 1, fuelPerLap, firstUnlocked === 0);
     return attempt && attempt.reduce((s, t) => s + maxLaps + OFFSETS[t], 0) >= lapsNeeded ? attempt : null;
   }
 
@@ -585,6 +777,7 @@
     const maxLaps    = Math.max(1, Math.floor(TANK / fuelPerLap));
     const raceRem    = totalLaps - (curLap - 1);
     MAX_STINTS_LIMIT = Math.ceil(raceRem / Math.max(1, maxLaps + OFFSETS['Extra Short'])) + 1;
+    ensureSlots(MAX_STINTS_LIMIT);
 
     const minRowsNeeded = Math.min(MAX_STINTS_LIMIT, Math.ceil(raceRem / maxLaps));
     let dynamicCount = 0, dynamicLaps = 0;
@@ -606,6 +799,8 @@
 
     const container = $('stints-body');
     container.innerHTML = '';
+    const vcont = $('stints-v'); vcont.innerHTML = '';
+    const isVertical = !!state.vertical;
 
     let cumulativeLap = 0, totalFuelUsed = 0, raceComplete = false;
     const stints = [];
@@ -639,6 +834,7 @@
     // Render Pit Stops Box
     const totalPitStops = Math.max(0, stints.length - 1);
     $('pit-stops-count').textContent = totalPitStops;
+    $('v-pits-count').textContent = totalPitStops;
 
     for (let i = 0; i < stints.length; i++) {
       const { stintLaps, pitLap, isLocked, typeName } = stints[i];
@@ -654,6 +850,58 @@
       const isLightBg = lightBgTypes.has(typeName);
       const textClass = isLightBg ? 'seg-text-dark' : 'seg-text-light';
       const typeClass = typeClassMap[typeName] || 'type-normal';
+
+      // ── VERTICAL MODE ROW ──
+      if (isVertical) {
+        const SHORT = { 'Extra Short': 'X-Short', 'Short': 'Short', 'Normal': 'Normal', 'Long': 'Long', 'Extra Long': 'X-Long' };
+        const row = document.createElement('div');
+        row.className = `vrow ${typeClass} ${textClass}`
+          + (isLocked ? ' locked-seg' : '')
+          + (finishes ? ' finish-row' : '')
+          + (raceComplete ? ' done-seg' : '');
+
+        const fuelBadge = stintFuel > TANK ? ' fuel-bad' : stintFuel > TANK * 0.92 ? ' fuel-warn' : '';
+        let vPit, vLaps;
+        if (isLocked) {
+          vPit  = `<input class="pit-input vp" type="number" data-stint="${i}" data-type="pitlap" value="${state.lockedPitLaps[i]}" min="1" max="${totalLaps}">`;
+          vLaps = `<input class="pit-input vl" type="number" data-stint="${i}" data-type="laps" value="${stintLaps}" min="1" max="${maxLaps}">`;
+        } else if (finishes) {
+          vPit  = `<span class="vval vfin">FIN</span>`;
+          vLaps = `<span class="vval">${stintLaps}</span>`;
+        } else {
+          vPit  = `<span class="vval vpit">${pitLap}</span>`;
+          vLaps = `<span class="vval">${stintLaps}</span>`;
+        }
+
+        row.innerHTML = `
+          <span class="vnum">Stint #${i + 1}</span>
+          <div class="vcell c-pit"><div class="vlbl">Pit Lap</div>${vPit}</div>
+          <div class="vcell c-laps"><div class="vlbl">Laps</div>${vLaps}</div>
+          <div class="vcell c-sel">
+            <select class="vsel" data-index="${i}" ${isLocked ? 'disabled' : ''}>
+              ${Object.keys(OFFSETS).map(t => `<option value="${t}" ${t === typeName ? 'selected' : ''}>${SHORT[t]}</option>`).join('')}
+            </select>
+          </div>
+          <div class="vcell c-fuel"><div class="vlbl">Fuel</div><span class="vval${fuelBadge}">${Math.round(stintFuel)}</span></div>
+          <div class="vcell c-lock">
+            <button class="vlock" data-stint="${i}" title="${isLocked ? 'Locked – click to unlock' : 'Unlocked – click to lock'}">${isLocked ? ICON_LOCKED : ICON_UNLOCKED}</button>
+          </div>
+        `;
+        vcont.appendChild(row);
+
+        row.querySelector('.vsel').addEventListener('change', e => {
+          state.stintTypes[+e.target.dataset.index] = e.target.value;
+          calc();
+        });
+        row.querySelector('.vlock').addEventListener('click', e => {
+          const idx = +e.currentTarget.dataset.stint;
+          state.lockedPitLaps[idx] = state.lockedPitLaps[idx] !== null ? null : pitLap;
+          autoStrategy();
+        });
+
+        if (finishes && !raceComplete) raceComplete = true;
+        continue;
+      }
 
       const seg = document.createElement('div');
       seg.className = `stint-seg ${typeClass} ${textClass}`
@@ -792,7 +1040,7 @@
       if (finishes && !raceComplete) raceComplete = true;
     }
 
-    if (state.totalLaps > 0 && totalCoveredLaps >= state.totalLaps) {
+    if (!isVertical && state.totalLaps > 0 && totalCoveredLaps >= state.totalLaps) {
       const finishPct = (state.totalLaps / totalCoveredLaps) * 100;
       const finishLine = document.createElement('div');
       finishLine.className = 'finish-line';
@@ -821,9 +1069,9 @@
           const btn = document.getElementById('fewer-btn');
           if (btn) btn.addEventListener('click', () => {
             let firstUnlocked = 0;
-            for (let i = 0; i < 5; i++) { if (state.lockedPitLaps[i] !== null) firstUnlocked = i + 1; }
+            for (let i = 0; i < MAX_STINTS_LIMIT; i++) { if (state.lockedPitLaps[i] !== null) firstUnlocked = i + 1; }
             suggestion.forEach((t, i) => { state.stintTypes[firstUnlocked + i] = t; });
-            for (let i = firstUnlocked + suggestion.length; i < 5; i++) state.stintTypes[i] = 'Normal';
+            for (let i = firstUnlocked + suggestion.length; i < MAX_STINTS_LIMIT; i++) state.stintTypes[i] = 'Normal';
             calc();
           });
         }, 0);
@@ -896,6 +1144,7 @@
     let dragging = false, ox = 0, oy = 0, posX = 0, posY = 0;
     $('header').addEventListener('mousedown', e => {
       if (e.target.closest('.hbtn')) return;
+      posX = parseFloat($('app').dataset.posX || 0); posY = parseFloat($('app').dataset.posY || 0);
       dragging = true; ox = e.clientX - posX; oy = e.clientY - posY; e.preventDefault();
     });
     document.addEventListener('mousemove', e => {
@@ -908,19 +1157,49 @@
     document.addEventListener('mouseup', () => { dragging = false; });
   })();
 
-  // Resize
+  // Corner handle: zoom everything proportionally
   (function() {
-    const handle = $('resize-handle'), app = $('app'), BASE_W = 520;
-    let resizing = false, startX = 0, startScale = 1;
-    handle.addEventListener('mousedown', e => { resizing = true; startX = e.clientX; startScale = parseFloat(app.dataset.scale||1); e.preventDefault(); e.stopPropagation(); });
+    const handle = $('resize-handle'), app = $('app');
+    let resizing = false, startX = 0, startScale = 1, startW = 1;
+    handle.addEventListener('mousedown', e => {
+      resizing = true; startX = e.clientX; startScale = parseFloat(app.dataset.scale || 1);
+      startW = app.offsetWidth; e.preventDefault(); e.stopPropagation();
+    });
     document.addEventListener('mousemove', e => {
       if (!resizing) return;
-      const newScale = Math.min(4, Math.max(0.4, startScale + (e.clientX - startX) / BASE_W));
-      app.dataset.scale = newScale;
-      const posX = parseFloat(app.dataset.posX||0), posY = parseFloat(app.dataset.posY||0);
-      app.style.transform = `scale(${newScale}) translate(${posX/newScale}px, ${posY/newScale}px)`;
+      app.dataset.scale = Math.min(4, Math.max(0.4, startScale + (e.clientX - startX) / startW));
+      applyView();
     });
     document.addEventListener('mouseup', () => { resizing = false; });
+  })();
+
+  // Edge handles: change width / height independently
+  (function() {
+    const app = $('app');
+    let drag = null;
+    document.querySelectorAll('.edge').forEach(el => el.addEventListener('mousedown', e => {
+      const d = app.dataset;
+      drag = { side: el.dataset.side, x: e.clientX, y: e.clientY, w: app.offsetWidth, h: app.offsetHeight,
+               px: parseFloat(d.posX || 0), py: parseFloat(d.posY || 0), s: parseFloat(d.scale || 1) };
+      e.preventDefault(); e.stopPropagation();
+    }));
+    document.addEventListener('mousemove', e => {
+      if (!drag) return;
+      const d = app.dataset, s = drag.s;
+      const dx = (e.clientX - drag.x) / s, dy = (e.clientY - drag.y) / s;
+      if (drag.side === 'r' || drag.side === 'l') {
+        const raw = drag.side === 'r' ? drag.w + dx : drag.w - dx;
+        const w = Math.min(1200, Math.max(minWidth(), raw));
+        d.w = w;
+        if (drag.side === 'l') d.posX = drag.px + (drag.w - w) * s;   // keep the right edge in place
+      } else {
+        d.minH = Math.max(0, drag.side === 'b' ? drag.h + dy : drag.h - dy);
+        applyView();
+        if (drag.side === 't') d.posY = drag.py + (drag.h - app.offsetHeight) * s;  // keep the bottom edge in place
+      }
+      applyView();
+    });
+    document.addEventListener('mouseup', () => { drag = null; });
   })();
 
   // Toggle inputs
@@ -929,13 +1208,13 @@
     inputsCollapsed = !inputsCollapsed;
     $('inputs-grid-wrap').style.display = inputsCollapsed ? 'none' : '';
     $('inputs-btn').textContent = inputsCollapsed ? '▸' : '▾';
+    clampWidth();
   });
 
   calc();
 
   // PUT THIS AT THE BOTTOM OF YOUR FILE, OUTSIDE OF CALC()
-  const container = $('stints-body'); // Make sure you have this reference
-  container.addEventListener('change', e => {
+  function onPitInputChange(e) {
     if (e.target.classList.contains('pit-input')) {
       const input = e.target;
       const stintIdx = +input.dataset.stint;
@@ -953,21 +1232,72 @@
       }
       autoStrategy();
     }
-  });
-
-  function toggleStats() {
-    const statRow = document.querySelector('.stat-row');
-    const btn = event.target;
-    
-    // Toggle the display
-    if (statRow.style.display === 'none') {
-      statRow.style.display = 'grid'; // Reverts to your original display type
-      btn.textContent = '▼';           // Arrow pointing down
-    } else {
-      statRow.style.display = 'none';
-      btn.textContent = '▲';           // Arrow pointing up
-    }
   }
+  $('stints-body').addEventListener('change', onPitInputChange);
+  $('stints-v').addEventListener('change', onPitInputChange);
+
+  // ── View (size / zoom / position) ──
+  // Each layout remembers its own size, zoom and position.
+  const views = { h: {}, v: {} };
+  const VKEYS = ['scale', 'posX', 'posY', 'w', 'minH'];
+  let statsHidden = false;
+
+  function applyView() {
+    const app = $('app'), d = app.dataset;
+    const sc = parseFloat(d.scale || 1), x = parseFloat(d.posX || 0), y = parseFloat(d.posY || 0);
+    app.style.transform = `scale(${sc}) translate(${x / sc}px, ${y / sc}px)`;
+    const wpx = d.w ? d.w + 'px' : '';
+    document.documentElement.style.width = wpx;
+    document.body.style.width = wpx;
+    app.style.minHeight = d.minH ? d.minH + 'px' : '';
+  }
+
+  // Smallest width at which the visible controls still fit
+  function minWidth() {
+    const tight = inputsCollapsed && statsHidden;
+    return state.vertical ? (tight ? 72 : 120) : (tight ? 240 : 300);
+  }
+  function clampWidth() {
+    const d = $('app').dataset;
+    if (d.w && parseFloat(d.w) < minWidth()) d.w = minWidth();
+    applyView();
+  }
+
+  // Bottom ▼ button: hides the stats row; in vertical mode it also switches to minimal cards
+  function applyCollapse() {
+    document.querySelector('.stat-row').style.display = statsHidden ? 'none' : '';
+    $('stats-btn').textContent = statsHidden ? '▲' : '▼';
+    document.documentElement.classList.toggle('vmin', statsHidden && state.vertical);
+    clampWidth();
+  }
+  function toggleStats() { statsHidden = !statsHidden; applyCollapse(); }
+
+  // ── Layout toggle (horizontal timeline  <->  vertical narrow) ──
+  const ICON_TO_VERTICAL = '<svg width="10" height="10" viewBox="0 0 10 10"><g fill="currentColor"><rect x="1" y="1" width="8" height="2"/><rect x="1" y="4" width="8" height="2"/><rect x="1" y="7" width="8" height="2"/></g></svg>';
+  const ICON_TO_HORIZ    = '<svg width="10" height="10" viewBox="0 0 10 10"><g fill="currentColor"><rect x="1" y="1" width="2" height="8"/><rect x="4" y="1" width="2" height="8"/><rect x="7" y="1" width="2" height="8"/></g></svg>';
+
+  function setVertical(v, initial) {
+    const app = $('app'), d = app.dataset;
+    if (!initial) {
+      const snap = {}; VKEYS.forEach(k => { snap[k] = d[k]; });
+      views[state.vertical ? 'v' : 'h'] = snap;
+      const next = views[v ? 'v' : 'h'];
+      VKEYS.forEach(k => { if (next[k] === undefined) delete d[k]; else d[k] = next[k]; });
+    }
+    state.vertical = v;
+    document.documentElement.classList.toggle('vertical', v);
+    $('mode-btn').innerHTML = v ? ICON_TO_HORIZ : ICON_TO_VERTICAL;
+    $('mode-btn').title = v ? 'Switch to horizontal timeline' : 'Switch to vertical layout';
+    closeAllDropdowns();
+    try { localStorage.setItem('stintCalcVertical', v ? '1' : '0'); } catch (err) {}
+    applyCollapse();   // also re-applies the view and the minimum width
+    calc();
+  }
+  $('mode-btn').addEventListener('click', () => setVertical(!state.vertical));
+
+  let savedVertical = false;
+  try { savedVertical = localStorage.getItem('stintCalcVertical') === '1'; } catch (err) {}
+  setVertical(savedVertical, true);
 </script>
 </body>
 </html>
